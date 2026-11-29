@@ -60,9 +60,9 @@ mdadm -C "${POOL}" -f --homehost=any -c 512 -l raid0 -n 2 "${POOLP0}" "${POOLP1}
 
 printf '%s\n' "${PASSWD}" | cryptsetup luksFormat --label 'root' --uuid "$(genUUID 'ec')" -q "${POOL}"
 
-printf '%s\n' "${PASSWD}" | cryptsetup open --allow-discards --persistent "${POOL}" root
+printf '%s\n' "${PASSWD}" | cryptsetup open --allow-discards --pref-no_read_workqueue --pref-no_write_workqueue --persistent "${POOL}" root
 
-mkfs.btrfs -f -L 'root' -d single -m single -U "$(genUUID 'bf')" "${ROOT}"
+mkfs.btrfs -f -L 'root' -d single -m single -U "$(genUUID 'bf')" --device-uuid "$(genUUID 'bd')" "${ROOT}"
 
 mount -o 'compress=zstd:1,subvol=/' "${ROOT}" /mnt
 btrfs subvolume create /mnt/@ /mnt/@var /mnt/@home /mnt/@snapshots
@@ -79,6 +79,8 @@ chattr +C /mnt/var
 pacstrap -C /root/perfect/pacman.d/pacman.conf -K -M /mnt base iptables mkinitcpio zlib-ng alhp-keyring cachyos-keyring chaotic-keyring
 
 mdadm -D -s | tee -a /mnt/etc/mdadm.conf
+
+printf '%s\t%s\t%s\t%s\n' 'root' "UUID=$(blkid -o value -s UUID "${POOL}")" 'none' 'discard,no-read-workqueue,no-write-workqueue,tpm2-device=auto,x-initrd.attach' | tee -a /mnt/etc/crypttab
 
 genfstab -U /mnt | tee -a /mnt/etc/fstab
 

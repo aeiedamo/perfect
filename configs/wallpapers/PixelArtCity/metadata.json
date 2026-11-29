@@ -1,13 +1,14 @@
 {
 	"KPlugin": {
-		"Id": "PixelArtCity",
-		"Name": "Pixel Art City",
-		"Description": "City made with Pixel Art.",
-		"License": "CC-By-SA-4.0",
 		"Authors": [
 			{
-				"Name": "Gone65478"
+				"Name": "Pablo Leban",
+				"Email": "pabloleban@idleslayer.com"
 			}
-		]
-	}
+		],
+		"Id": "PixelArtCity",
+		"Name": "Pixel Art City",
+		"License": "CC-By-SA-4.0"
+	},
+	"X-KDE-PlasmaImageWallpaper-AccentColor": "#EBDBB2"
 }

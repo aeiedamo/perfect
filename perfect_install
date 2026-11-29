@@ -49,7 +49,7 @@ sbctl sign -s -o /usr/lib/systemd/boot/efi/systemd-bootx64.efi.signed /usr/lib/s
 sbctl sign -s -o /usr/lib/fwupd/efi/fwupdx64.efi.signed /usr/lib/fwupd/efi/fwupdx64.efi
 sbctl sign -s -o /boot/shellx64.efi /usr/share/edk2-shell/x64/Shell_Full.efi
 
-printf '%s%s%s %s %s%s %s %s %s\n' 'raid0.default_layout=2 rd.luks.name=' "$(blkid -o value -s UUID "${POOL}")" '=root' 'rd.luks.options=tpm2-device=auto,tpm2-measure-pcr=yes' 'root=UUID=' "${UUID}" 'rw rootflags=compress=zstd,subvol=/@' 'lsm=landlock,lockdown,yama,integrity,apparmor,bpf intel_iommu=on iommu=pt' 'quiet loglevel=3 systemd.show_status=auto rd.udev.log_level=3 splash' | tee /etc/kernel/cmdline
+printf '%s %s %s %s %s\n' 'raid0.default_layout=2' "root=UUID=${UUID}" 'rw rootflags=compress=zstd,subvol=/@' 'lsm=landlock,lockdown,yama,integrity,apparmor,bpf intel_iommu=on iommu=pt' 'quiet loglevel=3 systemd.show_status=auto rd.udev.log_level=3 splash' | tee /etc/kernel/cmdline
 
 bootctl --variables=no install
 printf '%s\t%s\n' 'default' '@saved' | tee /boot/loader/loader.conf
@@ -105,7 +105,7 @@ printf '%s\n' 'export XDG_CACHE_HOME="${HOME}/.cache" XDG_CONFIG_HOME="${HOME}/.
 
 printf '%s\n' "export GTK_IM_MODULE='wayland' XMODIFIERS='@im=ibus' QT_IM_MODULES='wayland;ibus' QT_IM_MODULE='ibus'" | tee /etc/profile.d/02-ibus.sh
 
-printf '%s\n' "export EDITOR='vim' VISUAL='vim'" | tee /etc/profile.d/03-editor.sh
+printf '%s\n' "export EDITOR='vim' PAGER='less' VISUAL='vim'" | tee /etc/profile.d/03-editor.sh
 
 printf '%s\n' '' 'export HISTSIZE=' 'export HISTFILESIZE=' 'export HISTTIMEFORMAT="[%F %T] "' | tee -a /etc/bash.bashrc
 
@@ -145,8 +145,8 @@ mv /opt/configs/xdg/mimeapps.list /etc/skel/.config/
 printf '%s\n' '[User]' 'Session=plasma' 'Icon=/var/lib/AccountsService/icons/am' 'SystemAccount=false' | tee /var/lib/AccountsService/users/am
 mv /opt/configs/pfp/am /var/lib/AccountsService/icons/
 
-mkdir -p /usr/share/wallpapers/
-mv /opt/configs/wallpapers/PixelArtCity /usr/share/wallpapers/
+mkdir -p /usr/local/share/wallpapers/
+mv /opt/configs/wallpapers/PixelArtCity /usr/local/share/wallpapers/
 
 # mv /opt/configs/kde/* /etc/skel/.config/
 
@@ -163,8 +163,8 @@ flatpak override --filesystem='xdg-config/fontconfig'
 mkdir -p /etc/skel/.gnupg/
 printf '%s\n' 'pinentry-program /usr/bin/pinentry-qt' | tee /etc/skel/.gnupg/gpg-agent.conf
 
-
 mv /opt/configs/kitty/ /etc/skel/.config/
+printf '%s\t%s\n' 'include' 'current-theme.conf' 'font_family' 'monospace' 'font_size' '10.0' | tee /etc/skel/.config/kitty/kitty.conf
 
 printf '%s\n' '--enable-features=AcceleratedVideoDecodeLinuxGL,TouchpadOverscrollHistoryNavigation' | tee /etc/skel/.config/chrome-flags.conf
 
@@ -195,8 +195,4 @@ mkinitcpio -P
 useradd -c 'AlaEldin Mohamed' -G disk,kvm,libvirt,log,storage,wheel -m -s /usr/bin/bash am
 printf '%s\n' "${PASSWD}" "${PASSWD}" | passwd am
 
-runuser -l am -c 'xdg-user-dirs-update'
-
-runuser -l am -c 'yay -Syu --needed --noconfirm hunspell-ar otf-ibm-plex ttf-apple-emoji'
-
-sync
+runuser -l am -c 'yay --sudoflags "SNAP_PAC_SKIP=y" -Syu --needed --noconfirm hunspell-ar otf-ibm-plex ttf-apple-emoji'
