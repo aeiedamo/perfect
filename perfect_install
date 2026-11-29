@@ -186,7 +186,7 @@ stow -d /etc/ -t /root/ skel
 
 systemctl disable getty@.service
 
-systemctl enable ananicy-cpp.service apparmor.service atd.service avahi-daemon.service "beesd@${UUID}.service" bluetooth.service chronyd.service chrony-wait.service cronie.service cups.socket fail2ban.service firewalld.service fstrim.timer fwupd-refresh.timer kmsconvt@.service ModemManager.service NetworkManager.service paccache.timer plasmalogin.service smartd.service snapper-boot.timer snapper-cleanup.timer snapper-timeline.timer snapshot_sdboot.service sshd.service systemd-boot-update.service systemd-resolved.service throttled.service tlp.service tlp-pd.service virtinterfaced.socket virtlockd.socket virtlogd.socket virtnetworkd.socket virtnodedevd.socket virtnwfilterd.socket virtqemud.socket virtsecretd.socket virtstoraged.socket waydroid-container.service wpa_supplicant.service
+systemctl enable ananicy-cpp.service apparmor.service atd.service avahi-daemon.service "beesd@${UUID}.service" bluetooth.service chronyd.service cronie.service cups.socket fail2ban.service firewalld.service fstrim.timer fwupd-refresh.timer kmsconvt@.service ModemManager.service NetworkManager.service paccache.timer plasmalogin.service smartd.service snapper-boot.timer snapper-cleanup.timer snapper-timeline.timer snapshot_sdboot.service sshd.service systemd-boot-update.service systemd-resolved.service throttled.service tlp.service tlp-pd.service virtinterfaced.socket virtlockd.socket virtlogd.socket virtnetworkd.socket virtnodedevd.socket virtnwfilterd.socket virtqemud.socket virtsecretd.socket virtstoraged.socket upower.service waydroid-container.service wpa_supplicant.service
 
 systemctl mask NetworkManager-initrd.service systemd-timesyncd.service
 
