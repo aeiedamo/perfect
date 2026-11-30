@@ -33,16 +33,20 @@ mkfs.fat -I -F 32 -i "$(genID)" -n 'BOOT' "${BOOT}"
 mkfs.btrfs -f -L 'root' -d single -m single -U "$(genUUID 'bf')" --device-uuid "$(genUUID 'bd')" "${ROOT}"
 
 mount -o 'compress=zstd:1,subvol=/' "${ROOT}" /mnt
-btrfs subvolume create /mnt/@ /mnt/@var /mnt/@home /mnt/@snapshots
+btrfs subvolume create /mnt/@ /mnt/@var /mnt/@home /mnt/@snapshots /mnt/@swap
 umount /mnt
 
 mount -o 'compress=zstd:1,subvol=/@' "${ROOT}" /mnt
 mount -m -o 'compress=zstd:1,subvol=/@var' "${ROOT}" /mnt/var
 mount -m -o 'compress=zstd:1,subvol=/@home' "${ROOT}" /mnt/home
 mount -m -o 'compress=zstd:1,subvol=/@snapshots' "${ROOT}" /mnt/.snapshots
+mount -m -o 'compress=zstd:1,subvol=/@swap' "${ROOT}" /mnt/swap
 mount -m -o 'nosuid,nodev,noexec,nosymfollow,fmask=0177,dmask=0077' "${BOOT}" /mnt/boot
 
-chattr +C /mnt/var
+chattr +C /mnt/var /mnt/swap
+
+btrfs filesystem mkswapfile -s 4g -U clear /mnt/swap/swapfile-medium
+swapon /mnt/swap/swapfile-medium
 
 pacstrap -C /root/perfect/pacman.d/pacman.conf -K -M /mnt base iptables mkinitcpio zlib-ng alhp-keyring cachyos-keyring chaotic-keyring
 
@@ -65,6 +69,7 @@ arch-chroot /mnt /usr/local/bin/medium_install
 
 rm -f -r /mnt/opt/configs /mnt/usr/local/bin/medium_install
 
+swapoff /mnt/swap/swapfile-medium
 umount -R /mnt
 udisksctl power-off -b "${DISK}"
 systemctl reboot --firmware-setup
