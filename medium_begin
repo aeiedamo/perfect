@@ -43,7 +43,7 @@ mount -m -o 'compress=zstd:1,subvol=/@snapshots' "${ROOT}" /mnt/.snapshots
 mount -m -o 'compress=zstd:1,subvol=/@swap' "${ROOT}" /mnt/swap
 mount -m -o 'nosuid,nodev,noexec,nosymfollow,fmask=0177,dmask=0077' "${BOOT}" /mnt/boot
 
-chattr +C /mnt/var /mnt/swap
+chattr +C /mnt/swap /mnt/var
 
 btrfs filesystem mkswapfile -s 4g -U clear /mnt/swap/swapfile-medium
 swapon /mnt/swap/swapfile-medium

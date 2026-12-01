@@ -20,12 +20,12 @@ SNAPSHOTS=(
 
 rm -f /boot/loader/entries/snapshot_*
 
-if ! cmp -s /boot/vmlinuz-linux-lts /boot/vmlinuz-linux-snapshot; then
-	cp /boot/vmlinuz-linux-lts /boot/vmlinuz-linux-snapshot
+if ! cmp -s /boot/vmlinuz-linux-cachyos-lts /boot/vmlinuz-linux-snapshot; then
+	cp /boot/vmlinuz-linux-cachyos-lts /boot/vmlinuz-linux-snapshot
 fi
 
-if ! cmp -s /boot/initramfs-linux-lts.img /boot/initramfs-linux-snapshot.img; then
-	cp /boot/initramfs-linux-lts.img /boot/initramfs-linux-snapshot.img
+if ! cmp -s /boot/initramfs-linux-cachyos-lts.img /boot/initramfs-linux-snapshot.img; then
+	cp /boot/initramfs-linux-cachyos-lts.img /boot/initramfs-linux-snapshot.img
 fi
 
 create_config() {

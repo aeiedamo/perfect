@@ -56,9 +56,9 @@ sgdisk -U "$(genUUID 'd5')" -I -N 1 -t 1:'fd00' -c 1:'poolp1' -u 1:"$(genUUID 'd
 
 mkfs.fat -I -F 32 -i "$(genID)" -n 'BOOT' "${BOOT}"
 
-mdadm -C "${POOL}" -f --homehost=any -c 512 -l raid0 -n 2 "${POOLP0}" "${POOLP1}"
+mdadm -C "${POOL}" -f --homehost=any -c 256 -l raid0 -n 2 "${POOLP0}" "${POOLP1}"
 
-printf '%s\n' "${PASSWD}" | cryptsetup luksFormat --label 'root' --uuid "$(genUUID 'ec')" -q "${POOL}"
+printf '%s\n' "${PASSWD}" | cryptsetup luksFormat --label 'root' --sector-size 512 --uuid "$(genUUID 'ec')" -q "${POOL}"
 
 printf '%s\n' "${PASSWD}" | cryptsetup open --allow-discards --pref-no_read_workqueue --pref-no_write_workqueue --persistent "${POOL}" root
 
@@ -75,7 +75,7 @@ mount -m -o 'compress=zstd:1,subvol=/@snapshots' "${ROOT}" /mnt/.snapshots
 mount -m -o 'compress=zstd:1,subvol=/@swap' "${ROOT}" /mnt/swap
 mount -m -o 'nosuid,nodev,noexec,nosymfollow,fmask=0177,dmask=0077' "${BOOT}" /mnt/boot
 
-chattr +C /mnt/var /mnt/swap
+chattr +C /mnt/swap /mnt/var
 
 btrfs filesystem mkswapfile -s 4g -U clear /mnt/swap/swapfile
 swapon /mnt/swap/swapfile
