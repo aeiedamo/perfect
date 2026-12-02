@@ -77,7 +77,7 @@ mount -m -o 'nosuid,nodev,noexec,nosymfollow,fmask=0177,dmask=0077' "${BOOT}" /m
 
 chattr +C /mnt/swap /mnt/var
 
-btrfs filesystem mkswapfile -s 4g -U clear /mnt/swap/swapfile
+btrfs filesystem mkswapfile -s 32g -U clear /mnt/swap/swapfile
 swapon /mnt/swap/swapfile
 
 pacstrap -C /root/perfect/pacman.d/pacman.conf -K -M /mnt base iptables mkinitcpio zlib-ng alhp-keyring cachyos-keyring chaotic-keyring
