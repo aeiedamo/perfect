@@ -18,8 +18,6 @@ SNAPSHOTS=(
 	"$(printf '%s\n' "${SNAPLIST}" | grep 'timeline' | grep "${DAYSAGO_2}" | head -1)"
 )
 
-rm -f /boot/loader/entries/snapshot_*
-
 if ! cmp -s /boot/vmlinuz-linux-cachyos-lts /boot/vmlinuz-linux-snapshot; then
 	cp /boot/vmlinuz-linux-cachyos-lts /boot/vmlinuz-linux-snapshot
 fi
@@ -37,7 +35,11 @@ create_config() {
 for CONF in "${SNAPSHOTS[@]}"; do
 	if [ -n "${CONF}" ]; then
 		NUM="$(printf '%s\n' "${CONF}" | cut -d ',' -f 1)"
+		GLOBIGNORE+="${GLOBIGNORE:+:}${NUM}"
+		[ ! -f "/boot/loader/entries/snapshot_${NUM}.conf" ] || continue
 		TIME="$(printf '%s\n' "${CONF}" | cut -d ',' -f 2)"
 		create_config "${NUM}" "${TIME}"
 	fi
 done
+
+rm -f "/boot/loader/entries/snapshot_*"
