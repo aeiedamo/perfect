@@ -6,8 +6,8 @@ read -p 'Enter Password: ' -r PASSWD
 
 TERM='xterm-256color'
 
-DISK1="$(realpath '/dev/disk/by-id/nvme-nvme.1e4b-30303335363230303030303532-4e452d3154422032323432-00000001')"
-DISK2="$(realpath '/dev/disk/by-id/nvme-eui.e8238fa6bf530001001b448b47f32f0c')"
+DISK1="$(realpath '/dev/disk/by-id/nvme-eui.e8238fa6bf530001001b448b47f32f0c')"
+DISK2="$(realpath '/dev/disk/by-id/nvme-nvme.1e4b-30303335363230303030303532-4e452d3154422032323432-00000001')"
 POOLP1="${DISK1}p2"
 POOLP2="${DISK2}p1"
 BOOT="${DISK1}p1"
@@ -59,7 +59,7 @@ mdadm -C "${POOL}" -f -e 1.2 --homehost=any -c 256K -l raid0 -N 'pool' -n 2 "${P
 
 printf '%s\n' "${PASSWD}" | cryptsetup luksFormat --label 'root' --sector-size 512 --uuid "$(genUUID 'ec')" -q "${POOL}"
 
-printf '%s\n' "${PASSWD}" | cryptsetup open --allow-discards --pref-no_read_workqueue --pref-no_write_workqueue --persistent "${POOL}" root
+printf '%s\n' "${PASSWD}" | cryptsetup open --allow-discards --perf-no_read_workqueue --perf-no_write_workqueue --persistent "${POOL}" root
 
 mkfs.btrfs -f -L 'root' -d single -m single -U "$(genUUID 'bf')" --device-uuid "$(genUUID 'bd')" "${ROOT}"
 
@@ -79,7 +79,7 @@ chattr +C /mnt/swap /mnt/var
 btrfs filesystem mkswapfile -s 32g -U clear /mnt/swap/swapfile
 swapon /mnt/swap/swapfile
 
-pacstrap -C /root/perfect/pacman.d/pacman.conf -K -M /mnt base iptables mkinitcpio zlib-ng alhp-keyring cachyos-keyring chaotic-keyring
+pacstrap -C /root/perfect/pacman.d/pacman.conf -K -M /mnt base iptables mkinitcpio zlib-ng-compat alhp-keyring cachyos-keyring chaotic-keyring
 
 mdadm -D -s | tee -a /mnt/etc/mdadm.conf
 

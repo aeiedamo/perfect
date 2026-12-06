@@ -48,7 +48,7 @@ chattr +C /mnt/swap /mnt/var
 btrfs filesystem mkswapfile -s 4g -U clear /mnt/swap/swapfile-medium
 swapon /mnt/swap/swapfile-medium
 
-pacstrap -C /root/perfect/pacman.d/pacman.conf -K -M /mnt base iptables mkinitcpio zlib-ng alhp-keyring cachyos-keyring chaotic-keyring
+pacstrap -C /root/perfect/pacman.d/pacman.conf -K -M /mnt base iptables mkinitcpio zlib-ng-compat alhp-keyring cachyos-keyring chaotic-keyring
 
 genfstab -U /mnt | tee -a /mnt/etc/fstab
 
