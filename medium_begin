@@ -9,6 +9,8 @@ read -p 'Enter Password: ' -r PASSWD
 DISK="$(realpath '/dev/disk/by-id/ata-SAMSUNG_MZVLB256HAHQ-000_S45UNX0N104146')"
 BOOT="${DISK}1"
 ROOT="${DISK}2"
+SWAP="${DISK}3"
+RAM="$(lsmem -b --summary=only | awk '/online/ {printf "%.0f\n", $NF/1024^3}')"
 
 genUUID() {
 	UUID="$(< /proc/sys/kernel/random/uuid)"
@@ -26,27 +28,26 @@ blkdiscard -f -z "${DISK}"
 
 partprobe "${DISK}"
 
-sgdisk -U "$(genUUID 'd5')" -I -n 1:0:+1G -t 1:ef00 -c 1:'BOOT' -u 1:"$(genUUID 'd9')" -N 2 -t 2:8304 -c 2:'root' -u 2:"$(genUUID 'd9')" "${DISK}"
+sgdisk -U "$(genUUID 'd5')" -I -n 1:0:+1G -t 1:ef00 -c 1:'BOOT' -u 1:"$(genUUID 'd9')" -n 2:0:"-${RAM}G" -t 2:8304 -c 2:'root' -u 2:"$(genUUID 'd9')" -N 3 -t 3:8200 -c 3:'swap' -u 3:"$(genUUID 'd9')" "${DISK}"
 
 mkfs.fat -I -F 32 -i "$(genID)" -n 'BOOT' "${BOOT}"
 
 mkfs.btrfs -f -L 'root' -d single -m single -U "$(genUUID 'bf')" --device-uuid "$(genUUID 'bd')" "${ROOT}"
 
+mkswap -L 'swap' -U "$(genUUID 'c5')" "${SWAP}"
+swapon "${SWAP}"
+
 mount -o 'compress=zstd:1,subvol=/' "${ROOT}" /mnt
-btrfs subvolume create /mnt/@ /mnt/@var /mnt/@home /mnt/@snapshots /mnt/@swap
+btrfs subvolume create /mnt/@ /mnt/@var /mnt/@home /mnt/@snapshots
 umount /mnt
 
 mount -o 'compress=zstd:1,subvol=/@' "${ROOT}" /mnt
 mount -m -o 'compress=zstd:1,subvol=/@var' "${ROOT}" /mnt/var
 mount -m -o 'compress=zstd:1,subvol=/@home' "${ROOT}" /mnt/home
 mount -m -o 'compress=zstd:1,subvol=/@snapshots' "${ROOT}" /mnt/.snapshots
-mount -m -o 'compress=zstd:1,subvol=/@swap' "${ROOT}" /mnt/swap
-mount -m -o 'nosuid,nodev,noexec,nosymfollow,fmask=0177,dmask=0077' "${BOOT}" /mnt/boot
+mount -m -o 'fmask=0133,dmask=0022' "${BOOT}" /mnt/boot
 
-chattr +C /mnt/swap /mnt/var
-
-btrfs filesystem mkswapfile -s 4g -U clear /mnt/swap/swapfile-medium
-swapon /mnt/swap/swapfile-medium
+chattr +C /mnt/var
 
 pacstrap -C /root/perfect/pacman.d/pacman.conf -K -M /mnt base iptables mkinitcpio zlib-ng-compat alhp-keyring cachyos-keyring chaotic-keyring
 
@@ -69,7 +70,7 @@ arch-chroot /mnt /usr/local/bin/medium_install
 
 rm -f -r /mnt/opt/configs /mnt/usr/local/bin/medium_install
 
-swapoff /mnt/swap/swapfile-medium
+swapoff "${SWAP}"
 umount -R /mnt
 udisksctl power-off -b "${DISK}"
 systemctl reboot --firmware-setup

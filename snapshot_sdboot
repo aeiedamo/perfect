@@ -34,12 +34,12 @@ create_config() {
 
 for CONF in "${SNAPSHOTS[@]}"; do
 	if [ -n "${CONF}" ]; then
-		NUM="$(printf '%s\n' "${CONF}" | cut -d ',' -f 1)"
-		GLOBIGNORE+="${GLOBIGNORE:+:}${NUM}"
+		IFS=',' read -r NUM TIME _ <<< "${CONF}"
+		GLOBIGNORE+="${GLOBIGNORE:+:}/boot/loader/entries/snapshot_${NUM}.conf"
 		[ ! -f "/boot/loader/entries/snapshot_${NUM}.conf" ] || continue
-		TIME="$(printf '%s\n' "${CONF}" | cut -d ',' -f 2)"
 		create_config "${NUM}" "${TIME}"
 	fi
 done
 
-rm -f "/boot/loader/entries/snapshot_*"
+[ -n "${GLOBIGNORE:-}" ] && rm -f /boot/loader/entries/snapshot_*.conf
+unset GLOBIGNORE

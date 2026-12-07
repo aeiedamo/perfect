@@ -13,6 +13,7 @@ POOLP2="${DISK2}p1"
 BOOT="${DISK1}p1"
 POOL="/dev/md/pool"
 ROOT="/dev/mapper/root"
+RAM="$(lsmem -b --summary=only | awk '/online/ {printf "%.0f\n", $NF/1024^3}')"
 
 genUUID() {
 	UUID="$(< /proc/sys/kernel/random/uuid)"
@@ -72,11 +73,11 @@ mount -m -o 'compress=zstd:1,subvol=/@var' "${ROOT}" /mnt/var
 mount -m -o 'compress=zstd:1,subvol=/@home' "${ROOT}" /mnt/home
 mount -m -o 'compress=zstd:1,subvol=/@snapshots' "${ROOT}" /mnt/.snapshots
 mount -m -o 'compress=zstd:1,subvol=/@swap' "${ROOT}" /mnt/swap
-mount -m -o 'nosuid,nodev,noexec,nosymfollow,fmask=0177,dmask=0077' "${BOOT}" /mnt/boot
+mount -m -o 'fmask=0133,dmask=0022' "${BOOT}" /mnt/boot
 
 chattr +C /mnt/swap /mnt/var
 
-btrfs filesystem mkswapfile -s 32g -U clear /mnt/swap/swapfile
+btrfs filesystem mkswapfile -s "${RAM}g" -U clear /mnt/swap/swapfile
 swapon /mnt/swap/swapfile
 
 pacstrap -C /root/perfect/pacman.d/pacman.conf -K -M /mnt base iptables mkinitcpio zlib-ng-compat alhp-keyring cachyos-keyring chaotic-keyring
