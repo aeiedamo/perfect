@@ -148,6 +148,8 @@ mv /opt/configs/xdg/mimeapps.list /etc/skel/.config
 printf '%s\n' '[User]' 'Session=plasma' 'Icon=/var/lib/AccountsService/icons/aeiedamo' 'SystemAccount=false' | tee /var/lib/AccountsService/users/aeiedamo
 mv /opt/configs/pfp/aeiedamo /var/lib/AccountsService/icons/
 
+printf '%s\n' '[Icon Theme]' 'Inherits=Breeze_Light' | tee /usr/share/icons/default/index.theme
+
 mkdir -p /usr/local/share/wallpapers/
 mv /opt/configs/wallpapers/PixelArtCity /usr/local/share/wallpapers/
 

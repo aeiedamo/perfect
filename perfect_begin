@@ -49,6 +49,9 @@ nvme sanitize "${DISK2%n*}" -a 0x02
 wait_sanitize "${DISK1%n*}"
 wait_sanitize "${DISK2%n*}"
 
+nvme format "${DISK1%n*}" -f -n 1 -l 0 -s 1 -r
+nvme format "${DISK2%n*}" -f -n 1 -l 0 -s 1 -r
+
 partprobe "${DISK1}" "${DISK2}"
 
 sgdisk -U "$(genUUID 'd5')" -I -n 1:0:+1G -t 1:ef00 -c 1:'BOOT' -u 1:"$(genUUID 'd9')" -N 2 -t 2:'fd00' -c 2:'poolp1' -u 2:"$(genUUID 'd9')" "${DISK1}"
@@ -88,8 +91,7 @@ printf '%s\t%s\t%s\t%s\n' 'root' "UUID=$(blkid -o value -s UUID "${POOL}")" 'non
 
 genfstab -U /mnt | tee -a /mnt/etc/fstab
 
-rm -f -r /mnt/etc/pacman.conf /mnt/etc/pacman.d/
-cp -r /root/perfect/pacman.d/ /mnt/etc/
+cp /root/perfect/pacman.d/* /mnt/etc/pacman.d/
 sed -i 's/root\/perfect/etc/g' /mnt/etc/pacman.d/pacman.conf
 mv /mnt/etc/pacman.d/pacman.conf /mnt/etc/
 
