@@ -91,9 +91,8 @@ printf '%s\t%s\t%s\t%s\n' 'root' "UUID=$(blkid -o value -s UUID "${POOL}")" 'non
 
 genfstab -U /mnt | tee -a /mnt/etc/fstab
 
-cp /root/perfect/pacman.d/* /mnt/etc/pacman.d/
-sed -i 's/root\/perfect/etc/g' /mnt/etc/pacman.d/pacman.conf
-mv /mnt/etc/pacman.d/pacman.conf /mnt/etc/
+cp /root/perfect/pacman.d/*mirrorlist* /mnt/etc/pacman.d/
+sed 's/root\/perfect/etc/g' /root/perfect/pacman.d/pacman.conf | tee /mnt/etc/pacman.conf
 
 install -m 0777 /root/perfect/perfect_install -t /mnt/usr/local/bin/
 install -m 0777 /root/perfect/snapshot_sdboot -t /mnt/usr/local/bin/
@@ -107,6 +106,7 @@ arch-chroot /mnt /usr/local/bin/perfect_install
 
 rm -f -r /mnt/opt/configs /mnt/usr/local/bin/perfect_install
 
+pkill -u root gpg-agent
 swapoff /mnt/swap/swapfile
 umount -R /mnt
 cryptsetup close root
