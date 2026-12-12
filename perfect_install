@@ -159,7 +159,7 @@ mkdir -p /usr/share/icons/default/
 printf '%s\n' '[Icon Theme]' 'Inherits=Breeze_Light' | tee /usr/share/icons/default/index.theme
 
 mkdir -p /usr/local/share/wallpapers/
-mv /opt/configs/wallpapers/PixelArtCity /usr/local/share/wallpapers/
+mv /opt/configs/wallpapers/AbbasiHouse /usr/local/share/wallpapers/
 
 # mv /opt/configs/kde/* /etc/skel/.config/
 

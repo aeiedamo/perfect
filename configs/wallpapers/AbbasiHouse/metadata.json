@@ -1,0 +1,19 @@
+{
+	"KPlugin": {
+		"Authors": [
+			{
+				"Name": "Reza Delkhosh",
+				"Name[ar]": "رضا دلخوش",
+				"Website": "https://unsplash.com/@reza_delkhosh_"
+			}
+		],
+		"Id": "AbbasiHouse",
+		"Name": "Abbasi House",
+		"Name[ar]": "منزل العباسي",
+		"Description": "Abbasi House, Kashan, Iran.",
+		"Description[ar]": "منزل العباسي، كاشان، إيران.",
+		"License": "LicenseRef-Unsplash",
+		"Website": "https://unsplash.com/photos/blue-and-white-abstract-painting-6cgqD95Cfi8"
+	},
+	"X-KDE-PlasmaImageWallpaper-AccentColor": "#EBDBB2"
+}
