@@ -1,2 +1,3 @@
+Server = http://arch.mirror.constant.com/$repo/os/$arch
 Server = http://mirror.pkgbuild.com/$repo/os/$arch
 Server = http://geo.mirror.pkgbuild.com/$repo/os/$arch

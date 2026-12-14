@@ -18,7 +18,7 @@ printf '%s\n' 'KEYMAP=us' 'FONT=ter-132b' | tee /etc/vconsole.conf
 
 printf '%s\n' 'alaeldin-t480' | tee /etc/hostname
 printf '%s\t%s\n' '127.0.1.1' "$(< /etc/hostname)" | tee -a /etc/hosts
-printf '%s\n' "PRETTY_HOSTNAME='AlaEldin's ThinkPad T480'" 'ICON_NAME="computer-laptop"' | tee /etc/machine-info
+printf '%s\n' "PRETTY_HOSTNAME=\"AlaEldin's ThinkPad T480\"" 'ICON_NAME="computer-laptop"' | tee /etc/machine-info
 
 sed -i "/^#MAKEFLAGS/s/=.*$/=\"-j$(nproc)\"/ ; /^#MAKEFLAGS/s/^#//" /etc/makepkg.conf
 
