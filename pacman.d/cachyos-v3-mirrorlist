@@ -1,2 +1,2 @@
-Server = http://at.cachyos.org/repo/$arch_v3/$repo
 Server = http://mirror.cachyos.org/repo/$arch_v3/$repo
+Server = http://cdn.cachyos.org/repo/$arch_v3/$repo

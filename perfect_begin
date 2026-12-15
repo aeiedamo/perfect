@@ -86,6 +86,7 @@ swapon /mnt/swap/swapfile
 pacstrap -C /root/perfect/pacman.d/pacman.conf -K -M /mnt base iptables mkinitcpio zlib-ng-compat alhp-keyring cachyos-keyring chaotic-keyring
 
 mdadm -D -s | tee -a /mnt/etc/mdadm.conf
+printf '\n%s\t%s\n' 'MAILADDR' 'aeiedamo@localhost' | tee -a /mnt/etc/mdadm.conf
 
 printf '%s\t%s\t%s\t%s\n' 'root' "UUID=$(blkid -o value -s UUID "${POOL}")" 'none' 'discard,no-read-workqueue,no-write-workqueue,tpm2-device=auto,x-initrd.attach' | tee -a /mnt/etc/crypttab
 
