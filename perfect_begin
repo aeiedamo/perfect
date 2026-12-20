@@ -83,7 +83,7 @@ chattr +C /mnt/swap /mnt/var
 btrfs filesystem mkswapfile -s "${RAM}g" -U clear /mnt/swap/swapfile
 swapon /mnt/swap/swapfile
 
-pacstrap -C /root/perfect/pacman.d/pacman.conf -K -M /mnt base iptables mkinitcpio zlib-ng-compat alhp-keyring cachyos-keyring chaotic-keyring
+pacstrap -C /root/perfect/pacman.d/pacman.conf -K -M /mnt base iptables mkinitcpio sbctl zlib-ng-compat alhp-keyring cachyos-keyring chaotic-keyring
 
 mdadm -D -s | tee -a /mnt/etc/mdadm.conf
 printf '\n%s\t%s\n' 'MAILADDR' 'aeiedamo@localhost' | tee -a /mnt/etc/mdadm.conf
