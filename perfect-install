@@ -2,7 +2,7 @@
 
 set -a -e -o pipefail -u
 
-UUID="$(blkid -o value -s UUID "${ROOT}")"
+. /opt/configs/tmp/vars.sh
 
 printf '%s.UTF-8 UTF-8\n' 'en_GB' 'ar_EG' 'en_US' | tee /etc/locale.gen
 locale-gen
@@ -25,7 +25,7 @@ sbctl create-keys
 sbctl enroll-keys -m
 sbctl sign -s -o /usr/lib/systemd/boot/efi/systemd-bootx64.efi.signed /usr/lib/systemd/boot/efi/systemd-bootx64.efi
 
-printf '%s %s %s %s %s\n' "hostname="$(< /etc/hostname)" raid0.default_layout=2" "root=UUID=${UUID}" 'rw rootflags=compress=zstd:1,subvol=/@' 'lsm=landlock,lockdown,yama,integrity,apparmor,bpf intel_iommu=on iommu=pt' 'quiet loglevel=3 systemd.show_status=auto rd.udev.log_level=3 splash' | tee /etc/kernel/cmdline
+printf '%s %s %s %s %s\n' "hostname="$(< /etc/hostname)" raid0.default_layout=2" "root=UUID=${ROOTUUID}" 'rw rootflags=compress=zstd:1,subvol=/@' 'lsm=landlock,lockdown,yama,integrity,apparmor,bpf intel_iommu=on iommu=pt' 'quiet loglevel=3 systemd.show_status=auto rd.udev.log_level=3 splash' | tee /etc/kernel/cmdline
 
 bootctl --variables=no install
 printf '%s\t%s\n' 'default' 'linux-cachyos.conf' 'timeout' '0' 'beep' 'no' 'console-mode' 'auto' 'editor' 'yes' 'auto-entries' 'yes' 'auto-firmware' 'yes' 'auto-reboot' 'yes' 'auto-poweroff' 'yes' | tee /boot/loader/loader.conf
@@ -53,7 +53,7 @@ pacman-key --lsign-key 'B01C811880480C854C73EC7E1A664B787094A482'
 PACKAGES_KERNEL=( 'linux-cachyos' 'linux-cachyos-headers' 'linux-cachyos-zfs' 'linux-cachyos-lts' 'linux-cachyos-lts-headers' 'linux-cachyos-lts-zfs' )
 PACKAGES_SYSTEM=( 'alsa-firmware' 'alsa-tools' 'alsa-utils' 'base-devel' 'bash-completion' 'bees' 'btrfsmaintenance' 'btrfs-progs' 'devtools' 'dkms' 'dosfstools' 'edk2-shell' 'efibootmgr' 'firejail' 'fwupd' 'guestfs-tools' 'intel-ucode' 'libglvnd' 'linux-firmware' 'linux-tools-meta' 'mdadm' 'mkinitcpio-firmware' 'nfs-utils' 'noto-fonts' 'noto-fonts-cjk' 'noto-fonts-emoji-3d' 'noto-fonts-extra' 'networkmanager-l2tp' 'networkmanager-pptp' 'nvme-cli' 'pipewire-alsa' 'pipewire-jack' 'pipewire-zeroconf' 'plymouth' 'posix-user-portability' 'qemu-full' 'qemu-guest-agent' 'qemu-user-static-binfmt' 'scx-tools' 'snap-pac' 'sof-firmware' 'systemd-resolvconf' 'systemd-ukify' 'terminus-font' 'tpm2-tools' 'ttf-ibmplex-mono-nerd' 'ttf-jetbrains-mono-nerd' 'ttf-noto-nerd' 'wireless-regdb' 'zfs-utils' )
 PACKAGES_PLASMA=( 'amarok' 'ark' 'bluedevil' 'breeze5' 'breeze-gtk' 'crow-translate' 'digikam' 'discover' 'dolphin-plugins' 'drkonqi' 'ffmpegthumbs' 'flatpak-kcm' 'gwenview' 'haruna' 'kamoso' 'kate' 'kcharselect' 'kcolorchooser' 'kdeconnect' 'kdegraphics-mobipocket' 'kdegraphics-thumbnailers' 'kde-gtk-config' 'kdenetwork-filesharing' 'kdenlive' 'kdeplasma-addons' 'kdialog' 'kdiskmark' 'kgpg' 'kimageformats' 'kinfocenter' 'kio-admin' 'kio-extras' 'kio-fuse' 'kio-gdrive' 'kio-snapshot' 'kio-zeroconf' 'kjournald' 'kmscon' 'knights' 'kompare' 'krdp' 'krita-plugin-gmic' 'kscreen' 'ksshaskpass' 'ksudoku' 'kup' 'kwalletmanager' 'kwallet-pam' 'kwayland-integration' 'kwrited' 'okular' 'phonon-qt6-vlc' 'plasma5-integration' 'plasma-browser-integration' 'plasma-desktop' 'plasma-disks' 'plasma-firewall' 'plasma-keyboard' 'plasma-login-manager' 'plasma-nm' 'plasma-pa' 'plasma-sdk' 'plasma-systemmonitor' 'plasma-thunderbolt' 'plasma-vault' 'plymouth-kcm' 'qt6-multimedia-ffmpeg' 'qt6-sensors' 'yakuake' )
-PACKAGES_OTHERS=( '7zip' 'ananicy-cpp' 'antigravity' 'appmenu-gtk-module' 'archlinux-contrib' 'arch-wiki-docs' 'aria2' 'at' 'bind' 'bleachbit' 'bluez-cups' 'bluez-obex' 'bluez-utils' 'btrfs-assistant' 'cachyos-ananicy-rules' 'cachyos-gaming-meta' 'calf' 'cdrtools' 'chrony' 'claude-code' 'cloudflare-warp-bin' 'colordiff' 'crun' 'cryfs' 'cups-pdf' 'dconf-editor' 'discord' 'distrobox' 'dnsmasq' 'dolphin-megasync' 'easyeffects' 'ebook-tools' 'element-desktop' 'ethtool' 'exfatprogs' 'f2fs-tools' 'fail2ban' 'fastfetch' 'fd' 'filelight' 'firefox-extension-plasma-integration' 'firefox-i18n-ar' 'firefox-i18n-en-gb' 'firefox-ublock-origin' 'firewall-applet' 'flatpak-xdg-utils' 'fzf' 'geoclue' 'gimp-plugin-gmic' 'github-cli' 'glab' 'gnuchess' 'google-chrome' 'gparted' 'gptfdisk' 'gst-plugins-bad' 'gst-plugins-ugly' 'gst-plugin-va' 'gvim' 'hardinfo2' 'hunspell-en_gb' 'hunspell-en_us' 'hwdetect' 'ibus' 'imagemagick' 'inotify-tools' 'intel-compute-runtime-legacy' 'intel-gmmlib-legacy' 'intel-gpu-tools' 'intel-graphics-compiler-legacy' 'intel-media-driver-legacy' 'intel-media-sdk' 'ipp-usb' 'iwd' 'jdk-openjdk' 'kitty' 'lib32-vulkan-intel' 'lib32-zlib-ng-compat' 'libappindicator' 'libayatana-appindicator' 'libappimage' 'libinput-tools' 'libpwquality' 'libreoffice-fresh-ar' 'libreoffice-fresh-en-gb' 'lm_sensors' 'lsp-plugins-lv2' 'malcontent' 'man-db' 'mda.lv2' 'mpv-mpris' 'mtools' 'namcap' 'net-tools' 'nix' 'nm-connection-editor' 'npm' 'nss-mdns' 'ntfs-3g' 'ntfsprogs' 'obsidian' 'obs-studio' 'onnxruntime-cpu' 'openai-codex' 'openbsd-netcat' 'opencode' 'orca' 'passt' 'pkgstats' 'podman-compose' 'postfix' 'print-manager' 'proton-vpn-cli' 'proton-vpn-gtk-app' 'python-pip' 'python-pipx' 'qalculate-qt' 'qbittorrent' 'radvd' 'ripgrep' 'rnote' 'rust' 'rygel' 'samba' 'sane-airscan' 'scrcpy' 'shellcheck-bin' 'shelly' 'skanpage' 'smartmontools' 'spectacle' 'sshfs' 'starship' 'steam' 'stow' 'swtpm' 'system-config-printer' 'telegram-desktop' 'tesseract-data-eng' 'throttled' 'thunderbird-i18n-ar' 'thunderbird-i18n-en-gb' 'thunderbird-ublock-origin' 'tlp-pd' 'tlp-rdw' 'tlpui' 'tmux' 'traceroute' 'trash-cli' 'udftools' 'udisks2-btrfs' 'unarchiver' 'unrar' 'usb_modeswitch' 'virt-manager' 'visual-studio-code-bin' 'vulkan-intel' 'vulkan-tools' 'waydroid' 'waydroid-image-gapps' 'wdiff' 'wget' 'wl-clipboard' 'xfsprogs' 'xorg-xhost' 'yay' 'yt-dlp' 'zam-plugins-lv2' 'zip' )
+PACKAGES_OTHERS=( '7zip' 'ananicy-cpp' 'antigravity' 'appmenu-gtk-module' 'archlinux-contrib' 'arch-wiki-docs' 'arch-update' 'aria2' 'at' 'bind' 'bleachbit' 'bluez-cups' 'bluez-obex' 'bluez-utils' 'btrfs-assistant' 'cachyos-ananicy-rules' 'cachyos-gaming-meta' 'calf' 'cdrtools' 'chrony' 'claude-code' 'cloudflare-warp-bin' 'colordiff' 'crun' 'cryfs' 'cups-pdf' 'dconf-editor' 'discord' 'distrobox' 'dnsmasq' 'dolphin-megasync' 'easyeffects' 'ebook-tools' 'element-desktop' 'ethtool' 'exfatprogs' 'f2fs-tools' 'fail2ban' 'fastfetch' 'fd' 'filelight' 'firefox-extension-plasma-integration' 'firefox-i18n-ar' 'firefox-i18n-en-gb' 'firefox-ublock-origin' 'firewall-applet' 'flatpak-xdg-utils' 'fzf' 'geoclue' 'gimp-plugin-gmic' 'github-cli' 'glab' 'gnuchess' 'google-chrome' 'gparted' 'gptfdisk' 'gst-plugins-bad' 'gst-plugins-ugly' 'gst-plugin-va' 'gvim' 'hardinfo2' 'hunspell-en_gb' 'hunspell-en_us' 'hwdetect' 'ibus' 'imagemagick' 'inotify-tools' 'intel-compute-runtime-legacy' 'intel-gmmlib-legacy' 'intel-gpu-tools' 'intel-graphics-compiler-legacy' 'intel-media-driver-legacy' 'intel-media-sdk' 'ipp-usb' 'iwd' 'jdk-openjdk' 'kitty' 'lib32-vulkan-intel' 'lib32-zlib-ng-compat' 'libappindicator' 'libayatana-appindicator' 'libappimage' 'libinput-tools' 'libpwquality' 'libreoffice-fresh-ar' 'libreoffice-fresh-en-gb' 'lm_sensors' 'lsp-plugins-lv2' 'malcontent' 'man-db' 'mda.lv2' 'mpv-mpris' 'mtools' 'namcap' 'net-tools' 'nix' 'nm-connection-editor' 'npm' 'nss-mdns' 'ntfs-3g' 'ntfsprogs' 'obsidian' 'obs-studio' 'onnxruntime-cpu' 'openai-codex' 'openbsd-netcat' 'opencode' 'orca' 'passt' 'pkgstats' 'podman-compose' 'postfix' 'print-manager' 'proton-vpn-cli' 'proton-vpn-gtk-app' 'python-pip' 'python-pipx' 'qalculate-qt' 'qbittorrent' 'radvd' 'ripgrep' 'rnote' 'rust' 'rygel' 'samba' 'sane-airscan' 'scrcpy' 'shellcheck-bin' 'shelly' 'skanpage' 'smartmontools' 'spectacle' 'sshfs' 'starship' 'steam' 'stow' 'swtpm' 'system-config-printer' 'telegram-desktop' 'tesseract-data-eng' 'throttled' 'thunderbird-i18n-ar' 'thunderbird-i18n-en-gb' 'thunderbird-ublock-origin' 'tlp-pd' 'tlp-rdw' 'tlpui' 'tmux' 'traceroute' 'trash-cli' 'udftools' 'udisks2-btrfs' 'unarchiver' 'unrar' 'usb_modeswitch' 'virt-manager' 'visual-studio-code-bin' 'vulkan-intel' 'vulkan-tools' 'waydroid' 'waydroid-image-gapps' 'wdiff' 'wget' 'wl-clipboard' 'xfsprogs' 'xorg-xhost' 'yay' 'yt-dlp' 'zam-plugins-lv2' 'zip' )
 
 pacman -Syyuu --needed --noconfirm "${PACKAGES_KERNEL[@]}" "${PACKAGES_SYSTEM[@]}" "${PACKAGES_PLASMA[@]}" "${PACKAGES_OTHERS[@]}"
 
@@ -67,8 +67,8 @@ sbctl sign -s /boot/vmlinuz-linux-cachyos-lts
 sbctl sign -s -o /usr/lib/fwupd/efi/fwupdx64.efi.signed /usr/lib/fwupd/efi/fwupdx64.efi
 sbctl sign -s -o /boot/shellx64.efi /usr/share/edk2-shell/x64/Shell_Full.efi
 
-printf '%s\n' '#!/usr/bin/bash' 'sudo systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=7 /dev/md/pool' 'sudo rm -f "$0"' | tee /usr/local/bin/enroll_tpm2
-chmod 0777 /usr/local/bin/enroll_tpm2
+printf '%s\n' '#!/usr/bin/bash' 'sudo systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=7 /dev/md/pool' 'sudo waydroid init -s GAPPS' 'warp-cli generate-completions bash | sudo tee /usr/share/bash-completion/completions/warp-cli' 'sudo rm -f "$0"' | tee /usr/local/bin/perfect-post
+chmod 0777 /usr/local/bin/perfect-post
 
 mkdir -p /etc/systemd/system/-.slice.d/ /etc/systemd/system/system.slice.d/ /etc/systemd/system/user@.service.d/
 printf '%s\n' '[Slice]' 'ManagedOOMSwap=kill' | tee /etc/systemd/system/-.slice.d/10-oomd.conf
@@ -78,7 +78,7 @@ printf '%s\n' '[Service]' 'ManagedOOMMemoryPressure=kill' 'ManagedOOMMemoryPress
 printf '%s\n' 'vm.dirty_ratio = 10' 'vm.dirty_background_ratio = 5' 'vm.vfs_cache_pressure = 50' | tee /etc/sysctl.d/99-vm.conf
 printf '%s\n' 'vm.swappiness = 100' 'vm.page-cluster = 0' | tee /etc/sysctl.d/99-swap.conf
 
-printf '%s\n' "UUID=${UUID}" 'DB_SIZE=536870912' | tee /etc/bees/beesd_root.conf
+printf '%s\n' "UUID=${ROOTUUID}" 'DB_SIZE=536870912' | tee /etc/bees/beesd_root.conf
 
 umount /.snapshots
 rm -f -r /.snapshots
@@ -86,6 +86,8 @@ snapper -c root --no-dbus create-config /
 snapper -c root --no-dbus set-config 'ALLOW_GROUPS=wheel' 'SYNC_ACL=yes' 'TIMELINE_CREATE=yes' 'TIMELINE_CLEANUP=yes' 'TIMELINE_LIMIT_HOURLY=3' 'TIMELINE_LIMIT_DAILY=3' 'TIMELINE_LIMIT_WEEKLY=4' 'TIMELINE_LIMIT_MONTHLY=0' 'TIMELINE_LIMIT_YEARLY=0' 'NUMBER_LIMIT=15' 'NUMBER_CLEANUP=yes'
 snapper -c home --no-dbus create-config /home
 snapper -c home --no-dbus set-config 'ALLOW_GROUPS=wheel' 'SYNC_ACL=yes' 'TIMELINE_CREATE=yes' 'TIMELINE_CLEANUP=yes' 'TIMELINE_LIMIT_HOURLY=3' 'TIMELINE_LIMIT_DAILY=3' 'TIMELINE_LIMIT_WEEKLY=4' 'TIMELINE_LIMIT_MONTHLY=0' 'TIMELINE_LIMIT_YEARLY=0' 'NUMBER_LIMIT=15' 'NUMBER_CLEANUP=yes'
+snapper -c data --no-dbus create-config /data
+snapper -c data --no-dbus set-config 'ALLOW_GROUPS=wheel' 'SYNC_ACL=yes' 'TIMELINE_CREATE=yes' 'TIMELINE_CLEANUP=yes' 'TIMELINE_LIMIT_HOURLY=3' 'TIMELINE_LIMIT_DAILY=3' 'TIMELINE_LIMIT_WEEKLY=4' 'TIMELINE_LIMIT_MONTHLY=0' 'TIMELINE_LIMIT_YEARLY=0' 'NUMBER_LIMIT=15' 'NUMBER_CLEANUP=yes'
 btrfs subvolume delete /.snapshots
 mkdir /.snapshots
 
@@ -98,10 +100,10 @@ printf '%s\n' 'WIRELESS_REGDOM="SA"' | tee /etc/conf.d/wireless-regdom
 mkdir -p /etc/systemd/system.conf.d/ /etc/systemd/user.conf.d/
 printf '%s\n' '[Manager]' 'DefaultTimeoutStopSec=15s' | tee /etc/systemd/system.conf.d/00-timeout.conf /etc/systemd/user.conf.d/00-timeout.conf
 
-mv /opt/configs/systemd/system/snapshot_sdboot.service /etc/systemd/system/
+mv /opt/configs/systemd/system/snapshot-sdboot.service /etc/systemd/system/
 
 mkdir -p /etc/systemd/system/snapper-boot.timer.d/ /etc/systemd/system/snapper-timeline.timer.d/
-printf '%s\n' '[Unit]' "After=beesd@${UUID}.service" | tee /etc/systemd/system/snapper-boot.timer.d/override.conf /etc/systemd/system/snapper-timeline.timer.d/override.conf
+printf '%s\n' '[Unit]' "After=beesd@${ROOTUUID}.service" | tee /etc/systemd/system/snapper-boot.timer.d/override.conf /etc/systemd/system/snapper-timeline.timer.d/override.conf
 
 mkdir -p /etc/systemd/logind.conf.d/
 printf '%s\n' '[Login]' 'HandleLidSwitch=ignore' 'HandleLidSwitchExternalPower=ignore' | tee /etc/systemd/logind.conf.d/00-lid.conf
@@ -212,7 +214,7 @@ stow -d /etc/ -t /root/ skel
 
 systemctl disable getty@.service
 
-systemctl enable ananicy-cpp.service apparmor.service atd.service avahi-daemon.service "beesd@${UUID}.service" bluetooth.service chronyd.service cronie.service cups.socket fail2ban.service firewalld.service fstrim.timer fwupd-refresh.timer kmsconvt@.service ModemManager.service NetworkManager.service paccache.timer plasmalogin.service postfix.service smartd.service snapper-boot.timer snapper-cleanup.timer snapper-timeline.timer snapshot_sdboot.service systemd-boot-update.service systemd-resolved.service systemd-oomd.service throttled.service tlp-pd.service tlp.service upower.service virtinterfaced.socket virtlockd.socket virtlogd.socket virtnetworkd.socket virtnodedevd.socket virtnwfilterd.socket virtqemud.socket virtsecretd.socket virtstoraged.socket waydroid-container.service wpa_supplicant.service
+systemctl enable ananicy-cpp.service apparmor.service atd.service avahi-daemon.service "beesd@${ROOTUUID}.service" bluetooth.service chronyd.service cronie.service cups.socket fail2ban.service firewalld.service fstrim.timer fwupd-refresh.timer kmsconvt@.service ModemManager.service NetworkManager.service paccache.timer plasmalogin.service postfix.service smartd.service snapper-boot.timer snapper-cleanup.timer snapper-timeline.timer snapshot-sdboot.service systemd-boot-update.service systemd-resolved.service systemd-oomd.service throttled.service tlp-pd.service tlp.service upower.service virtinterfaced.socket virtlockd.socket virtlogd.socket virtnetworkd.socket virtnodedevd.socket virtnwfilterd.socket virtqemud.socket virtsecretd.socket virtstoraged.socket waydroid-container.service wpa_supplicant.service
 
 systemctl mask systemd-timesyncd.service
 

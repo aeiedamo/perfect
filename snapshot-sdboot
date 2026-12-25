@@ -29,17 +29,17 @@ fi
 create_config() {
 	btrfs property set -f -ts "/.snapshots/$1/snapshot" ro false
 	CMDLINE="$(sed "s/subvol=\/@/&snapshots\/$1\/snapshot/" /etc/kernel/cmdline)"
-	printf '%s\t%s\n' 'title' "Snapshot @ $2" 'sort-key' "snapshot_$1" 'linux' '/vmlinuz-linux-snapshot' 'initrd' '/initramfs-linux-snapshot.img' 'options' "${CMDLINE}" | tee "/boot/loader/entries/snapshot_$1.conf"
+	printf '%s\t%s\n' 'title' "Snapshot @ $2" 'sort-key' "snapshot-$1" 'linux' '/vmlinuz-linux-snapshot' 'initrd' '/initramfs-linux-snapshot.img' 'options' "${CMDLINE}" | tee "/boot/loader/entries/snapshot-$1.conf"
 }
 
 for CONF in "${SNAPSHOTS[@]}"; do
 	if [ -n "${CONF}" ]; then
 		IFS=',' read -r NUM TIME _ <<< "${CONF}"
-		GLOBIGNORE+="${GLOBIGNORE:+:}/boot/loader/entries/snapshot_${NUM}.conf"
-		[ ! -f "/boot/loader/entries/snapshot_${NUM}.conf" ] || continue
+		GLOBIGNORE+="${GLOBIGNORE:+:}/boot/loader/entries/snapshot-${NUM}.conf"
+		[ ! -f "/boot/loader/entries/snapshot-${NUM}.conf" ] || continue
 		create_config "${NUM}" "${TIME}"
 	fi
 done
 
-[ -n "${GLOBIGNORE:-}" ] && rm -f /boot/loader/entries/snapshot_*.conf
+[ -n "${GLOBIGNORE:-}" ] && rm -f /boot/loader/entries/snapshot-*.conf
 unset GLOBIGNORE

@@ -6,6 +6,8 @@ TERM='xterm-256color'
 
 read -p 'Enter Password: ' -r PASSWD
 
+SRC="/root/perfect"
+
 DISK="$(realpath '/dev/disk/by-id/ata-SAMSUNG_MZVLB256HAHQ-000_S45UNX0N104146')"
 BOOT="${DISK}1"
 ROOT="${DISK}2"
@@ -13,15 +15,15 @@ SWAP="${DISK}3"
 RAM="$(lsmem -b --summary=only | awk '/online/ {printf "%.0f\n", $NF/1024^3}')"
 
 genUUID() {
-	UUID="$(< /proc/sys/kernel/random/uuid)"
-	UUID="${1}${UUID:2}"
-	printf '%s\n' "${UUID}"
+	GENUUID="$(< /proc/sys/kernel/random/uuid)"
+	GENUUID="${1}${GENUUID:2}"
+	printf '%s\n' "${GENUUID}"
 }
 
 genID() {
-	ID="$(< /proc/sys/kernel/random/uuid)"
-	ID="b7${ID:0:6}"
-	printf '%s\n' "${ID}"
+	GENID="$(< /proc/sys/kernel/random/uuid)"
+	GENID="b7${GENID:0:6}"
+	printf '%s\n' "${GENID}"
 }
 
 blkdiscard -f -z "${DISK}"
@@ -34,39 +36,46 @@ mkfs.fat -I -F 32 -i "$(genID)" -n 'BOOT' "${BOOT}"
 
 mkfs.btrfs -f -L 'root' -d single -m single -U "$(genUUID 'bf')" --device-uuid "$(genUUID 'bd')" "${ROOT}"
 
+ROOTUUID="$(blkid -o value -s UUID "${ROOT}")"
+
 mkswap -L 'swap' -U "$(genUUID 'c5')" "${SWAP}"
 swapon "${SWAP}"
 
 mount -o 'compress=zstd:1,subvol=/' "${ROOT}" /mnt
-btrfs subvolume create /mnt/@ /mnt/@var /mnt/@home /mnt/@snapshots
+btrfs subvolume create /mnt/@ /mnt/@var /mnt/@home /mnt/@data /mnt/@snapshots
 umount /mnt
 
 mount -o 'compress=zstd:1,subvol=/@' "${ROOT}" /mnt
 mount -m -o 'compress=zstd:1,subvol=/@var' "${ROOT}" /mnt/var
 mount -m -o 'compress=zstd:1,subvol=/@home' "${ROOT}" /mnt/home
+mount -m -o 'compress=zstd:1,subvol=/@data' "${ROOT}" /mnt/data
 mount -m -o 'compress=zstd:1,subvol=/@snapshots' "${ROOT}" /mnt/.snapshots
 mount -m -o 'fmask=0133,dmask=0022' "${BOOT}" /mnt/boot
 
 chattr +C /mnt/var
 
-pacstrap -C /root/perfect/pacman.d/pacman.conf -K -M /mnt base iptables mkinitcpio zlib-ng-compat alhp-keyring cachyos-keyring chaotic-keyring
+pacstrap -C "${SRC}"/pacman.d/pacman.conf -K -M /mnt base iptables mkinitcpio zlib-ng-compat alhp-keyring cachyos-keyring chaotic-keyring
 
 genfstab -U /mnt | tee -a /mnt/etc/fstab
 
-cp /root/perfect/pacman.d/*mirrorlist* /mnt/etc/pacman.d/
-sed 's/root\/perfect/etc/g' /root/perfect/pacman.d/pacman.conf | tee /mnt/etc/pacman.conf
+cp "${SRC}"/pacman.d/*mirrorlist* /mnt/etc/pacman.d/
+sed 's/root\/perfect/etc/g' "${SRC}"/pacman.d/pacman.conf | tee /mnt/etc/pacman.conf
 
-install -m 0777 /root/perfect/medium_install -t /mnt/usr/local/bin/
-install -m 0777 /root/perfect/snapshot_sdboot -t /mnt/usr/local/bin/
-install -m 0777 /root/perfect/git_keys_config -t /mnt/usr/local/bin/
+install -m 0777 "${SRC}"/medium-install -t /mnt/usr/local/bin/
+install -m 0777 "${SRC}"/snapshot-sdboot -t /mnt/usr/local/bin/
+install -m 0777 "${SRC}"/git-keys-config -t /mnt/usr/local/bin/
 
-cp -r /root/perfect/configs/ /mnt/opt/
+cp -r "${SRC}"/configs/ /mnt/opt/
+mount -m -t tmpfs -o 'size=1G' tmpfs /mnt/opt/configs/tmp/
+
+printf '%s\n' "SRC=${SRC}" "PASSWD=${PASSWD}" "DISK=${DISK}" "BOOT=${BOOT}" "ROOT=${ROOT}" "ROOTUUID=${ROOTUUID}" "SWAP=${SWAP}" "RAM=${RAM}" > /mnt/opt/configs/tmp/vars.sh
 
 ln -f -s /run/systemd/resolve/stub-resolv.conf /mnt/etc/resolv.conf
 
-arch-chroot /mnt /usr/local/bin/medium_install
+arch-chroot -S /mnt /usr/local/bin/medium-install
 
-rm -f -r /mnt/opt/configs /mnt/usr/local/bin/medium_install
+umount /mnt/opt/configs/tmp/
+rm -f -r /mnt/opt/configs /mnt/usr/local/bin/medium-install
 
 pkill -u root gpg-agent
 swapoff "${SWAP}"

@@ -2,9 +2,11 @@
 
 set -a -e -o pipefail -u
 
+TERM='xterm-256color'
+
 read -p 'Enter Password: ' -r PASSWD
 
-TERM='xterm-256color'
+SRC="/root/perfect"
 
 DISK1="$(realpath '/dev/disk/by-id/nvme-eui.e8238fa6bf530001001b448b47f32f0c')"
 DISK2="$(realpath '/dev/disk/by-id/nvme-nvme.1e4b-30303335363230303030303532-4e452d3154422032323432-00000001')"
@@ -16,15 +18,15 @@ ROOT="/dev/mapper/root"
 RAM="$(lsmem -b --summary=only | awk '/online/ {printf "%.0f\n", $NF/1024^3}')"
 
 genUUID() {
-	UUID="$(< /proc/sys/kernel/random/uuid)"
-	UUID="${1}${UUID:2}"
-	printf '%s\n' "${UUID}"
+	GENUUID="$(< /proc/sys/kernel/random/uuid)"
+	GENUUID="${1}${GENUUID:2}"
+	printf '%s\n' "${GENUUID}"
 }
 
 genID() {
-	ID="$(< /proc/sys/kernel/random/uuid)"
-	ID="b7${ID:0:6}"
-	printf '%s\n' "${ID}"
+	GENID="$(< /proc/sys/kernel/random/uuid)"
+	GENID="b7${GENID:0:6}"
+	printf '%s\n' "${GENID}"
 }
 
 wait_sanitize() {
@@ -61,19 +63,24 @@ mkfs.fat -I -F 32 -i "$(genID)" -n 'BOOT' "${BOOT}"
 
 mdadm -C "${POOL}" -f -e 1.2 --homehost=any -c 256K -l raid0 -N 'pool' -n 2 "${POOLP1}" "${POOLP2}"
 
+POOLUUID="$(blkid -o value -s UUID "${POOL}")"
+
 printf '%s\n' "${PASSWD}" | cryptsetup luksFormat --label 'root' --sector-size 512 --uuid "$(genUUID 'ec')" -q "${POOL}"
 
 printf '%s\n' "${PASSWD}" | cryptsetup open --allow-discards --perf-no_read_workqueue --perf-no_write_workqueue --persistent "${POOL}" root
 
+ROOTUUID="$(blkid -o value -s UUID "${ROOT}")"
+
 mkfs.btrfs -f -L 'root' -d single -m single -U "$(genUUID 'bf')" --device-uuid "$(genUUID 'bd')" "${ROOT}"
 
 mount -o 'compress=zstd:1,subvol=/' "${ROOT}" /mnt
-btrfs subvolume create /mnt/@ /mnt/@var /mnt/@home /mnt/@snapshots /mnt/@swap
+btrfs subvolume create /mnt/@ /mnt/@var /mnt/@home /mnt/@data /mnt/@snapshots /mnt/@swap
 umount /mnt
 
 mount -o 'compress=zstd:1,subvol=/@' "${ROOT}" /mnt
 mount -m -o 'compress=zstd:1,subvol=/@var' "${ROOT}" /mnt/var
 mount -m -o 'compress=zstd:1,subvol=/@home' "${ROOT}" /mnt/home
+mount -m -o 'compress=zstd:1,subvol=/@data' "${ROOT}" /mnt/data
 mount -m -o 'compress=zstd:1,subvol=/@snapshots' "${ROOT}" /mnt/.snapshots
 mount -m -o 'compress=zstd:1,subvol=/@swap' "${ROOT}" /mnt/swap
 mount -m -o 'fmask=0133,dmask=0022' "${BOOT}" /mnt/boot
@@ -83,29 +90,33 @@ chattr +C /mnt/swap /mnt/var
 btrfs filesystem mkswapfile -s "${RAM}g" -U clear /mnt/swap/swapfile
 swapon /mnt/swap/swapfile
 
-pacstrap -C /root/perfect/pacman.d/pacman.conf -K -M /mnt base iptables mkinitcpio sbctl zlib-ng-compat alhp-keyring cachyos-keyring chaotic-keyring
+pacstrap -C "${SRC}"/pacman.d/pacman.conf -K -M /mnt base iptables mkinitcpio sbctl zlib-ng-compat alhp-keyring cachyos-keyring chaotic-keyring
 
 mdadm -D -s | tee -a /mnt/etc/mdadm.conf
 printf '\n%s\t%s\n' 'MAILADDR' 'aeiedamo@localhost' | tee -a /mnt/etc/mdadm.conf
 
-printf '%s\t%s\t%s\t%s\n' 'root' "UUID=$(blkid -o value -s UUID "${POOL}")" 'none' 'discard,no-read-workqueue,no-write-workqueue,tpm2-device=auto,x-initrd.attach' | tee -a /mnt/etc/crypttab
+printf '%s\t%s\t%s\t%s\n' 'root' "UUID=${POOLUUID}" 'none' 'discard,no-read-workqueue,no-write-workqueue,tpm2-device=auto,x-initrd.attach' | tee -a /mnt/etc/crypttab
 
 genfstab -U /mnt | tee -a /mnt/etc/fstab
 
-cp /root/perfect/pacman.d/*mirrorlist* /mnt/etc/pacman.d/
-sed 's/root\/perfect/etc/g' /root/perfect/pacman.d/pacman.conf | tee /mnt/etc/pacman.conf
+cp "${SRC}"/pacman.d/*mirrorlist* /mnt/etc/pacman.d/
+sed 's/root\/perfect/etc/g' "${SRC}"/pacman.d/pacman.conf | tee /mnt/etc/pacman.conf
 
-install -m 0777 /root/perfect/perfect_install -t /mnt/usr/local/bin/
-install -m 0777 /root/perfect/snapshot_sdboot -t /mnt/usr/local/bin/
-install -m 0777 /root/perfect/git_keys_config -t /mnt/usr/local/bin/
+install -m 0777 "${SRC}"/perfect-install -t /mnt/usr/local/bin/
+install -m 0777 "${SRC}"/snapshot-sdboot -t /mnt/usr/local/bin/
+install -m 0777 "${SRC}"/git-keys-config -t /mnt/usr/local/bin/
 
-cp -r /root/perfect/configs/ /mnt/opt/
+cp -r "${SRC}"/configs/ /mnt/opt/
+mount -m -t tmpfs -o 'size=1G' tmpfs /mnt/opt/configs/tmp/
+
+printf '%s\n' "PASSWD=${PASSWD}" "DISK1=${DISK1}" "DISK2=${DISK2}" "POOLP1=${POOLP1}" "POOLP2=${POOLP2}" "BOOT=${BOOT}" "POOL=${POOL}" "ROOT=${ROOT}" "POOLUUID=${POOLUUID}" "ROOTUUID=${ROOTUUID}" "RAM=${RAM}" > /mnt/opt/configs/tmp/vars.sh
 
 ln -f -s /run/systemd/resolve/stub-resolv.conf /mnt/etc/resolv.conf
 
-arch-chroot /mnt /usr/local/bin/perfect_install
+arch-chroot -S /mnt /usr/local/bin/perfect-install
 
-rm -f -r /mnt/opt/configs /mnt/usr/local/bin/perfect_install
+umount /mnt/opt/configs/tmp/
+rm -f -r /mnt/opt/configs /mnt/usr/local/bin/perfect-install
 
 pkill -u root gpg-agent
 swapoff /mnt/swap/swapfile
