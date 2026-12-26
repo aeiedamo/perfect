@@ -2,7 +2,9 @@
 
 set -a -e -u
 
-[ "$(bootctl status | awk '/Current Entry:/{print $NF}')" = 'cachyos-linux.conf' ] || { printf '%s\n' 'Will not snapshot current kernel.' && exit 0 ; }
+[[ "$(< /proc/cmdline)" =~ subvol=([^,[:space:]]+) ]] && SUBVOL="${BASH_REMATCH[1]}"
+
+[ "${SUBVOL}" = '/@' ] || { printf '%s\n' 'Will not add snapshots.' && exit 0 ; }
 
 DAYSAGO_0="$(date --date 'today' "+%Y-%m-%d")"
 DAYSAGO_1="$(date --date 'yesterday' "+%Y-%m-%d")"

@@ -30,4 +30,4 @@ glab ssh-key add "${HOME}/.ssh/mldsa44-id_ed25519.pub" -t "${USER}@$(hostname)"
 ssh -o 'StrictHostKeyChecking=accept-new' -T 'git@gitlab.com' || true
 glab gpg-key add "${KEYFILE}"
 
-sudo rm -f /usr/local/bin/git-keys-config
+sudo rm -f "$0"
