@@ -101,7 +101,7 @@ printf '%s\t%s\t%s\t%s\n' 'root' "UUID=${POOLUUID}" 'none' 'discard,no-read-work
 genfstab -U /mnt | tee -a /mnt/etc/fstab
 
 cp "${SRC}"/pacman.d/*mirrorlist* /mnt/etc/pacman.d/
-sed "s|${SRC}|/etc/|g" "${SRC}"/pacman.d/pacman.conf | tee /mnt/etc/pacman.conf
+sed "s|${SRC}|/etc|g" "${SRC}"/pacman.d/pacman.conf | tee /mnt/etc/pacman.conf
 
 install -m 0777 "${SRC}"/perfect-install -t /mnt/usr/local/bin/
 install -m 0777 "${SRC}"/snapshot-sdboot -t /mnt/usr/local/bin/

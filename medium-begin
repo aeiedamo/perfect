@@ -59,7 +59,7 @@ pacstrap -C "${SRC}"/pacman.d/pacman.conf -K -M /mnt base iptables mkinitcpio zl
 genfstab -U /mnt | tee -a /mnt/etc/fstab
 
 cp "${SRC}"/pacman.d/*mirrorlist* /mnt/etc/pacman.d/
-sed "s|${SRC}|/etc/|g" "${SRC}"/pacman.d/pacman.conf | tee /mnt/etc/pacman.conf
+sed "s|${SRC}|/etc|g" "${SRC}"/pacman.d/pacman.conf | tee /mnt/etc/pacman.conf
 
 install -m 0777 "${SRC}"/medium-install -t /mnt/usr/local/bin/
 install -m 0777 "${SRC}"/snapshot-sdboot -t /mnt/usr/local/bin/
