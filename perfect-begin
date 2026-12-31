@@ -87,6 +87,7 @@ mount -m -o 'compress=zstd:1,subvol=/@swap' "${ROOT}" /mnt/swap
 mount -m -o 'fmask=0133,dmask=0022' "${BOOT}" /mnt/boot
 
 chattr +C /mnt/swap /mnt/var
+chmod -R a=rwX /mnt/data
 
 btrfs filesystem mkswapfile -s "${RAM}g" -U clear "${SWAP}"
 swapon "${SWAP}"

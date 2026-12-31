@@ -1,0 +1,8 @@
+[Daemon]
+Autolock=false
+LockGrace=0
+Timeout=0
+
+[Greeter][Wallpaper][org.kde.image][General]
+Image=file:///usr/local/share/wallpapers/AbbasiHouse/
+PreviewImage=file:///usr/local/share/wallpapers/AbbasiHouse/

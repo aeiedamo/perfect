@@ -1,0 +1,11 @@
+[Favorites-org.kde.plasma.kickoff.favorites.instance-3-91ccbd77-9d89-4618-a1ce-dd51ec247fa2]
+ordering=preferred://browser,org.kde.kontact.desktop,systemsettings.desktop,org.kde.dolphin.desktop,org.kde.discover.desktop
+
+[Favorites-org.kde.plasma.kickoff.favorites.instance-3-global]
+ordering=preferred://browser,org.kde.kontact.desktop,systemsettings.desktop,org.kde.dolphin.desktop,org.kde.discover.desktop
+
+[Favorites-org.kde.plasma.kickoff.favorites.instance-30-91ccbd77-9d89-4618-a1ce-dd51ec247fa2]
+ordering=applications:org.kde.discover.desktop,applications:systemsettings.desktop,preferred://browser,applications:kitty.desktop,applications:org.kde.dolphin.desktop,applications:org.kde.plasma-systemmonitor.desktop,applications:proton.vpn.app.gtk.desktop,applications:org.telegram.desktop.desktop,applications:virt-manager.desktop,applications:com.microsoft.VSCode.desktop,applications:Waydroid.desktop,applications:org.kde.kdeconnect.app.desktop,applications:com.github.wwmm.easyeffects.desktop,applications:libreoffice-startcenter.desktop,applications:obsidian.desktop,applications:io.github.Qalculate.qalculate-qt.desktop,applications:org.qbittorrent.qBittorrent.desktop,applications:com.shellyorg.shelly.desktop,applications:steam.desktop,applications:org.kde.konsole.desktop
+
+[Favorites-org.kde.plasma.kickoff.favorites.instance-30-global]
+ordering=applications:org.kde.discover.desktop,applications:systemsettings.desktop,preferred://browser,applications:kitty.desktop,applications:org.kde.dolphin.desktop,applications:org.kde.plasma-systemmonitor.desktop,applications:proton.vpn.app.gtk.desktop,applications:org.telegram.desktop.desktop,applications:virt-manager.desktop,applications:com.microsoft.VSCode.desktop,applications:Waydroid.desktop,applications:org.kde.kdeconnect.app.desktop,applications:com.github.wwmm.easyeffects.desktop,applications:libreoffice-startcenter.desktop,applications:obsidian.desktop,applications:io.github.Qalculate.qalculate-qt.desktop,applications:org.qbittorrent.qBittorrent.desktop,applications:com.shellyorg.shelly.desktop,applications:steam.desktop,applications:org.kde.konsole.desktop

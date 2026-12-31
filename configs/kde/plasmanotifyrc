@@ -1,0 +1,10 @@
+[DoNotDisturb]
+NotificationSoundsMuted=true
+Until=2027,12,31,1,41,41.743
+
+[Jobs]
+PermanentPopups=false
+
+[Notifications]
+LowPriorityPopups=false
+PopupTimeout=3000

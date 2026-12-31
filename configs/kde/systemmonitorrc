@@ -1,0 +1,4 @@
+[General]
+lastVisitedPage=history.page
+pageOrder=overview.page,history.page,applications.page,processes.page
+startPage=history.page

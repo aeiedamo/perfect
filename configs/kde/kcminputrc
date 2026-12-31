@@ -1,0 +1,9 @@
+[Libinput][1739][0][Synaptics TM3276-022]
+DisableWhileTyping=false
+NaturalScroll=true
+
+[Libinput][2][10][TPPS/2 IBM TrackPoint]
+NaturalScroll=true
+
+[Mouse]
+cursorTheme=Breeze_Light

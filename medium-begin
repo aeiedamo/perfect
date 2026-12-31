@@ -53,6 +53,7 @@ mount -m -o 'compress=zstd:1,subvol=/@snapshots' "${ROOT}" /mnt/.snapshots
 mount -m -o 'fmask=0133,dmask=0022' "${BOOT}" /mnt/boot
 
 chattr +C /mnt/var
+chmod -R a=rwX /mnt/data
 
 pacstrap -C "${SRC}"/pacman.d/pacman.conf -K -M /mnt base iptables mkinitcpio zlib-ng-compat alhp-keyring cachyos-keyring chaotic-keyring
 
